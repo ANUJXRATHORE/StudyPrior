@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useStore } from '../context/Store';
+import { ApiError, backendMode, supabasePasswordRecovery } from '../services';
 import { BRANCHES, DEPARTMENTS } from '../data/mock';
 import { academicYear } from '../lib/priority';
 import { validateYears } from '../lib/validation';
@@ -30,17 +31,17 @@ export function Login() {
 }
 export function Register() {
   const s = useStore(); const nav = useNavigate(); const minPw = s.mode === 'api' ? 10 : 8;
-  const [f, setF] = useState({ name: '', email: '', college: '', department: '', branch: BRANCHES[0], enrollment: '', enrollmentYear: '', graduationYear: '', semester: 1, accountType: 'JUNIOR', password: '', confirm: '' }); const [er, setEr] = useState<Record<string, string>>({}); const [busy, setBusy] = useState(false); const [fail, setFail] = useState('');
+  const [f, setF] = useState({ name: '', email: '', college: '', department: '', branch: BRANCHES[0], enrollment: '', enrollmentYear: '', graduationYear: '', semester: 1, accountType: 'JUNIOR', password: '', confirm: '' }); const [er, setEr] = useState<Record<string, string>>({}); const [busy, setBusy] = useState(false); const [fail, setFail] = useState(''); const [notice, setNotice] = useState('');
   const up = (k: string, v: string | number) => setF(p => ({ ...p, [k]: v }));
   const submit = async (ev: FormEvent) => {
     ev.preventDefault(); const x: Record<string, string> = {};
     if (f.name.trim().length < 2) x.name = 'Enter your name'; if (!EMAIL.test(f.email)) x.email = 'Enter a valid email'; if (!f.college.trim()) x.college = 'Enter your college'; if (!f.department) x.department = 'Select a department';
     Object.assign(x, validateYears({ enrollmentYear: Number(f.enrollmentYear), graduationYear: Number(f.graduationYear), semester: f.semester }));
-    if (f.password.length < minPw) x.password = `Use at least ${minPw} characters`; if (f.confirm !== f.password) x.confirm = 'Passwords do not match'; setEr(x); setFail(''); if (Object.keys(x).length) return;
+    if (f.password.length < minPw) x.password = `Use at least ${minPw} characters`; if (f.confirm !== f.password) x.confirm = 'Passwords do not match'; setEr(x); setFail(''); setNotice(''); if (Object.keys(x).length) return;
     if (s.mode === 'demo') { s.notify('Registration is demo only: no account was created'); nav('/login'); return; }
     setBusy(true);
     try { await s.signUp({ name: f.name.trim(), email: f.email.trim(), password: f.password, department: f.department, branch: f.branch, college: f.college.trim(), ...(f.enrollment.trim() ? { enrollmentNumber: f.enrollment.trim() } : {}), enrollmentYear: Number(f.enrollmentYear), graduationYear: Number(f.graduationYear), currentSemester: f.semester, accountType: f.accountType as 'JUNIOR' | 'SENIOR' | 'CANDIDATE' }); nav('/', { replace: true }); }
-    catch (x2) { setFail(msg(x2)); } finally { setBusy(false); }
+    catch (x2) { if (x2 instanceof ApiError && x2.status === 202) setNotice(x2.message); else setFail(msg(x2)); } finally { setBusy(false); }
   };
   return <Layout title="Create account"><form className="form" noValidate onSubmit={submit}>
     <Field label="Full name" error={er.name}><input className="input" value={f.name} onChange={e => up('name', e.target.value)} /></Field>
@@ -56,6 +57,7 @@ export function Register() {
     <p className="muted small">Choose your account category independently from your semester. Semester {f.semester} is Year {academicYear(f.semester)} and does not change your selected category.</p>
     <Field label="Password" error={er.password}><PasswordInput value={f.password} onChange={value => up('password', value)} autoComplete="new-password" /></Field>
     <Field label="Confirm password" error={er.confirm}><PasswordInput value={f.confirm} onChange={value => up('confirm', value)} autoComplete="new-password" /></Field>
+    {notice && <p className="note" role="status">{notice}</p>}
     {fail && <p className="err" role="alert">{fail}</p>}
     <button className="btn" type="submit" disabled={busy}>{busy ? 'Creating account…' : 'Create account'}</button><p><Link to="/login">Back to log in</Link></p></form></Layout>;
 }
@@ -66,18 +68,18 @@ export function Forgot() {
     if (s.mode === 'demo') { setDone(true); return; }
     setBusy(true); try { await s.forgotPassword(e.trim()); setDone(true); } catch (x) { setFail(msg(x)); } finally { setBusy(false); }
   };
-  return <Layout title="Reset password">{done ? <p role="status">{s.mode === 'demo' ? 'Demo only: no email was sent.' : 'If an account exists for that email, a reset link is on its way. While developing locally with no email service, the link is printed in the server window.'}</p> :
+  return <Layout title="Reset password">{done ? <p role="status">{s.mode === 'demo' ? 'Demo only: no email was sent.' : backendMode === 'legacy-api' ? 'If an account exists for that email, a reset link is on its way. If local email delivery is not configured, check the development server output.' : 'If an account exists for that email, a reset link is on its way.'}</p> :
     <form className="form" noValidate onSubmit={submit}>
       <Field label="Email" error={er}><input className="input" type="email" value={e} onChange={ev => setE(ev.target.value)} /></Field>{fail && <p className="err" role="alert">{fail}</p>}<button className="btn" type="submit" disabled={busy}>{busy ? 'Sending…' : 'Send reset link'}</button></form>}
     <p><Link to="/login">Back to log in</Link></p></Layout>;
 }
 export function ResetPassword() {
-  const s = useStore(); const nav = useNavigate(); const [sp] = useSearchParams(); const token = sp.get('token') ?? ''; const [pw, setPw] = useState(''); const [c, setC] = useState(''); const [er, setEr] = useState<Record<string, string>>({}); const [busy, setBusy] = useState(false); const [fail, setFail] = useState('');
+  const s = useStore(); const nav = useNavigate(); const [sp] = useSearchParams(); const token = sp.get('token') ?? ''; const hasResetSession = s.mode === 'api' && (supabasePasswordRecovery || !!token); const [pw, setPw] = useState(''); const [c, setC] = useState(''); const [er, setEr] = useState<Record<string, string>>({}); const [busy, setBusy] = useState(false); const [fail, setFail] = useState('');
   const submit = async (ev: FormEvent) => {
     ev.preventDefault(); const x: Record<string, string> = {}; if (pw.length < 10) x.pw = 'Use at least 10 characters'; if (c !== pw) x.c = 'Passwords do not match'; setEr(x); setFail(''); if (Object.keys(x).length) return;
-    setBusy(true); try { await s.resetPassword(token, pw); s.notify('Password updated. Please sign in.'); nav('/login', { replace: true }); } catch (x2) { setFail(msg(x2)); } finally { setBusy(false); }
+    setBusy(true); try { await s.resetPassword(token, pw); s.notify('Password updated successfully.'); nav(supabasePasswordRecovery ? '/' : '/login', { replace: true }); } catch (x2) { setFail(msg(x2)); } finally { setBusy(false); }
   };
-  return <Layout title="Choose a new password">{!token || s.mode === 'demo' ? <p role="alert">This reset link is missing its token. Request a new link from the Forgot password page.</p> :
+  return <Layout title="Choose a new password">{!hasResetSession ? <p role="alert">This reset link is missing its session. Request a new link from the Forgot password page.</p> :
     <form className="form" noValidate onSubmit={submit}>
       <Field label="New password" error={er.pw}><PasswordInput value={pw} onChange={setPw} autoComplete="new-password" /></Field>
       <Field label="Confirm new password" error={er.c}><PasswordInput value={c} onChange={setC} autoComplete="new-password" /></Field>
