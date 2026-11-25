@@ -350,7 +350,8 @@ export function createSupabaseAdapters(url: string, key: string, fetcher: Fetche
       return getUser();
     },
     async register(input: SignUpInput) {
-      const payload = await sb.auth<any>('/signup', { email: input.email.trim().toLowerCase(), password: input.password, data: { name: input.name, department: input.department, branch: input.branch ?? '', college: input.college, enrollmentNumber: input.enrollmentNumber ?? '', enrollmentYear: input.enrollmentYear, graduationYear: input.graduationYear, currentSemester: input.currentSemester, accountType: input.accountType } });
+      const redirectTo = encodeURIComponent(window.location.origin);
+      const payload = await sb.auth<any>(`/signup?redirect_to=${redirectTo}`, { email: input.email.trim().toLowerCase(), password: input.password, data: { name: input.name, department: input.department, branch: input.branch ?? '', college: input.college, enrollmentNumber: input.enrollmentNumber ?? '', enrollmentYear: input.enrollmentYear, graduationYear: input.graduationYear, currentSemester: input.currentSemester, accountType: input.accountType } });
       if (payload.access_token && payload.refresh_token) sb.setSession(payload);
       if (!payload.access_token) throw new ApiError(202, 'Account created. Check your email to confirm the address, then log in.');
       return getUser();
