@@ -47,3 +47,15 @@ The hosted website does not depend on the user's laptop or local development ser
 - One legacy senior profile remains unlinked and has one legacy credential record; its owner must complete a successful login or verified recovery before the record is retired.
 - One informational advisor finding for the service-only legacy credential table is expected: RLS is on and no client policy exists.
 - The `studyprior-api` Edge Function currently has partial route coverage (health, auth/me, catalog); the frontend's direct Supabase adapter provides other calls. This is not yet a claim of full legacy API parity.
+
+
+## Mandatory Auth/profile checks — 25 November 2026
+
+- Supabase signup now explicitly uses the current app origin as the confirmation redirect destination.
+- Password recovery already uses the `/reset-password` destination; the reset screen now accepts Supabase's hash-based recovery session.
+- Signup handles the email-confirmation-required response as an informational success state.
+- Profile password-change confirmation text was corrected so it does not claim other sessions were revoked.
+- The Auth/profile code is in GitHub `main` and Vercel's Git integration deploys each change automatically.
+- Stable production routes `/register`, `/forgot`, `/reset-password`, and `/profile/edit` were each checked and returned HTTP 200. A production build passed TypeScript and Vite checks. Actual confirmation/reset email delivery still needs a controlled test-inbox round trip.
+- **Required Auth dashboard check:** Site URL should be `https://studyprior.vercel.app`; allowed Redirect URLs should include `https://studyprior.vercel.app` and `https://studyprior.vercel.app/reset-password`. Dashboard URL: https://supabase.com/dashboard/project/mvechjiuxcqqluazmgum/auth/url-configuration
+- **Leaked-password protection is blocked by plan:** current organization plan is Free; Supabase documents this feature as Pro+ only. No subscription upgrade was performed. Auth provider settings: https://supabase.com/dashboard/project/mvechjiuxcqqluazmgum/auth/providers?provider=Email
