@@ -365,3 +365,20 @@ After seeing the first minimalist dashboard screenshot, the user agreed to try t
 - Move the Logout action out of the sidebar and place it at the very bottom of the Settings page, after the About StudyPrior section. Reuse the existing confirmation flow and wording: “Confirm Logout”, “Do you really want to end your current session?”, “Yes, Log Out”, and “No, Stay Logged In”. Do not invent a new confirmation design; retain the previously selected styling already present in the app.
 
 **Implementation status:** Source patch prepared. `tsc --noEmit` passed and backend suite passed **44/44**, including activity aggregation, deduplication and account-isolation assertions. The frontend Vitest runner and full Vite build could not run in this Linux workspace because the uploaded `node_modules` contains a macOS Rollup binary; re-run `npm run build` and `npm test` on the user's Mac after applying, then review both screens in Safari.
+
+## 19. Public landing page and first-time visitor experience — approved 26 November 2026
+
+**Goal:** Make a QR/link visit explain StudyPrior before asking a new visitor to create an account. The landing page is public; all existing student dashboard and account data remain behind authentication.
+
+- [x] Signed-out visits to `/` show a public StudyPrior introduction.
+- [x] Signed-in visits to `/` continue to open the authenticated Overview dashboard.
+- [x] Landing page reuses the existing `Logo` / `LogoMark` component from `src/components/ui.tsx`; do not redraw or replace the StudyPrior mark.
+- [x] Add clear Sign in and Get started paths to the existing `/login` and `/register` flows.
+- [x] Include a concise problem statement, core features, how-it-works flow and transparent explanation of priority, difficulty and confidence.
+- [x] Make the page responsive and respect the existing Light/Dark theme.
+- [x] Fix the persistent empty bottom-centre toast shell: render the toast container only when a message exists. Keep actual feedback and Undo behaviour unchanged.
+- [ ] Verify the Dropbox screenshot's exact pointer/cursor artefact from the original image. Dropbox metadata identifies the image but the image pixels were not available through the connector's text extraction; do not guess its identity or remove unrelated controls.
+- [ ] Verify public landing, signup, login, dashboard and responsive layouts in desktop Safari and mobile browsers after deployment.
+
+**Implementation files:** `src/pages/Landing.tsx`, `src/pages/Landing.css`, `src/App.tsx`, `index.html`.
+
