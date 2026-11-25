@@ -114,3 +114,25 @@ M4 limitations explicitly recorded:
 - Remaining security advisories: leaked-password protection is disabled (enable in Supabase Auth settings); the no-policy INFO finding on the service-only legacy password table is intentional because RLS is enabled and no client policy is granted.
 - Legacy account migration is not fully complete: one senior profile remains unlinked to Auth and still has its legacy credential record. Do not delete or rewrite that record without a successful owner login or an explicit verified recovery process.
 - The hosted `studyprior-api` Edge Function still exposes only health, auth/me, and catalog routes. The frontend's Supabase REST/RPC adapter implements additional operations, but workflow-by-workflow end-to-end parity remains to be validated.
+
+
+## Mandatory Auth and profile verification — 25 November 2026
+
+### Code fixes now in production source
+- Supabase signup confirmation URLs now explicitly redirect to the current app origin (for production: `https://studyprior.vercel.app`). This destination must be present in Supabase Auth's Redirect URL allow-list.
+- Forgot-password already requests a redirect to `/reset-password`; the reset page now recognizes Supabase's recovery session from URL hash tokens rather than incorrectly requiring a legacy `?token=` parameter.
+- If Supabase email confirmation is enabled, the signup UI now presents the "check your email" response as an informational success state instead of showing it as a failure.
+- Profile password-change confirmation no longer claims that other devices were signed out; it reports only that the password changed successfully.
+- Account profile edits remain constrained to allowed fields. PostgreSQL verification confirms role, auth link, and account category cannot be changed through ordinary authenticated profile updates.
+
+### Live checks completed
+- Production Vercel build for the Auth UI fixes completed successfully: TypeScript passed, 1,629 modules transformed, and deployment state READY.
+- Stable production routes `/register`, `/forgot`, `/reset-password`, and `/profile/edit` each returned HTTP 200.
+- No production error/fatal runtime log entries were found in the inspected 30-minute window.
+- These are route/build/database checks, not a full email inbox test. Actual confirmation and password-reset emails still need one controlled end-to-end check using a test address.
+
+### Auth settings blockers / owner action
+- The Supabase organization is currently on the Free plan. Supabase's current Password Security documentation states that leaked-password protection is available on Pro and above. It therefore cannot be enabled under the current plan; no paid upgrade was made.
+- Supabase Auth Site URL and Redirect URL allow-list could not be read or changed using the connected project tools. In the Supabase Dashboard, verify Site URL is `https://studyprior.vercel.app` and allow-list includes `https://studyprior.vercel.app` and `https://studyprior.vercel.app/reset-password`.
+- Direct dashboard page: `https://supabase.com/dashboard/project/mvechjiuxcqqluazmgum/auth/url-configuration`.
+- Leaked-password protection setting: `https://supabase.com/dashboard/project/mvechjiuxcqqluazmgum/auth/providers?provider=Email` (requires Pro plan).
