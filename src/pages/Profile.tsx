@@ -82,12 +82,12 @@ export function ProfileEdit() {
   );
 }
 
-/** Real password change when a server is configured (it signs out your other devices); disabled in demo mode. */
+/** Real password change when a server is configured; disabled in demo mode. */
 function PasswordCard() {
   const s = useStore(); const [cur, setCur] = useState(''); const [next, setNext] = useState(''); const [confirm, setConfirm] = useState(''); const [er, setEr] = useState<Record<string, string>>({}); const [busy, setBusy] = useState(false); const [fail, setFail] = useState(''); const demo = s.mode === 'demo';
   const submit = async (e: FormEvent) => {
     e.preventDefault(); const x: Record<string, string> = {}; if (!cur) x.cur = 'Enter your current password'; if (next.length < 10) x.next = 'Use at least 10 characters'; if (confirm !== next) x.confirm = 'Passwords do not match'; setEr(x); setFail(''); if (Object.keys(x).length) return;
-    setBusy(true); try { await s.changePassword(cur, next); setCur(''); setNext(''); setConfirm(''); s.notify('Password changed. Your other devices were signed out.'); } catch (y) { setFail(y instanceof Error ? y.message : 'Could not change the password.'); } finally { setBusy(false); }
+    setBusy(true); try { await s.changePassword(cur, next); setCur(''); setNext(''); setConfirm(''); s.notify('Password changed successfully.'); } catch (y) { setFail(y instanceof Error ? y.message : 'Could not change the password.'); } finally { setBusy(false); }
   };
   return (
     <Card className="pad"><h3>Change password {demo && <Badge tone="demo">Needs a server</Badge>}</h3>
