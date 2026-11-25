@@ -9,7 +9,7 @@
 
 - The production website opens at the stable Vercel domain.
 - The user confirmed that the hosted login flow is working.
-- The Vercel deployment source was read directly from the current deployment and imported into this repository.
+- The common React/Vite source, local Node.js/SQLite backend, tests, and docs were restored from the original archive; deployment-specific entry/config/service files were retrieved from the current Vercel deployment and imported.
 - The frontend uses the Supabase REST adapter and hosted Supabase configuration.
 - The Supabase project is active and the Vercel project has its public frontend environment variables configured.
 - The previous local Node.js/SQLite backend is retained under `server/` for reference and local development; it is not the hosted backend runtime.
@@ -22,6 +22,7 @@
 - Local backend and project documents: sourced from `/StudyPrior-Latest.zip`.
 - The hosted Supabase adapter and current service selector are included.
 - No local database, `.env`, credentials, tokens, or service-role keys were imported.
+- The Vercel project's Root Directory is configured to the repository root to match this GitHub file layout. The existing live deployment was rechecked after that settings change and still returns HTTP 200.
 - Vercel is not yet linked to this GitHub repository. GitHub commits do not automatically deploy until that connection is configured and verified.
 
 ## Not yet claimed as complete
