@@ -8,7 +8,7 @@
 
 StudyPrior has completed its recorded M1–M4 development milestones and now has a hosted website. The current phase is deployment hardening, source/repository synchronization, and validating that the Supabase-backed hosted application preserves the existing workflows and data.
 
-Important distinction: the current GitHub repository was empty before this documentation update. The commits in this repository currently establish project documentation; the full application source has not yet been imported here.
+Source snapshot imported on 25 November 2026: the frontend source (including the Supabase REST adapter) was retrieved from the current Vercel deployment, while the original Node.js/SQLite backend and project documentation were restored from the latest Dropbox source archive. The GitHub main branch now contains both the hosted frontend implementation and the earlier local backend source.
 
 ## Milestone history
 
@@ -68,14 +68,14 @@ M4 limitations explicitly recorded:
 - The current Supabase Edge Function named studyprior-api does not yet represent every route from the former Node API; its documented route coverage is partial. Other operations are implemented through the hosted Supabase REST/RPC adapter and need workflow-by-workflow validation.
 - The legacy-login Edge Function is deployed separately.
 - The Vercel project is **not yet linked to this GitHub repository**. Pushing commits here does not currently trigger a Vercel deployment.
-- The current Vercel deployment was made independently of this Git repository. Do not assume the GitHub branch and deployed source are identical.
+- The frontend files in this repository were retrieved from the current Vercel deployment source. The GitHub source is now a snapshot of that deployed frontend plus the original local Node.js/SQLite backend and documentation. Future changes can diverge until the Vercel project is linked to this repository.
 
 ## Current next steps
 
 ### P0 — Establish a reliable source of truth
-1. Import and review the complete application source into this repository without overwriting or losing the original source archive.
-2. Compare repository source against the actual deployed Vercel source and identify any drift.
-3. Connect the existing Vercel project to this GitHub repository only after the source and deployment branch are reconciled.
+1. **Completed:** import the frontend source from the current Vercel deployment and the local Node.js/SQLite backend plus project docs from the original Dropbox archive.
+2. **Completed for the frontend snapshot:** source files were retrieved directly from the current deployment. The local backend remains a separate, non-deployed development implementation.
+3. Connect the existing Vercel project to this GitHub repository so approved pushes can trigger deployments; verify the actual project-link flow before changing production.
 4. Keep secrets, service-role keys, passwords, tokens, and local database files out of Git.
 
 ### P1 — Hosted workflow regression

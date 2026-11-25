@@ -1,0 +1,18 @@
+# Dependencies and generated build output
+node_modules/
+dist/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+server/data/
+
+# SQLite files (never commit local student/test data)
+*.db
+*.db-shm
+*.db-wal
+
+# Logs and operating-system files
+*.log
+.DS_Store

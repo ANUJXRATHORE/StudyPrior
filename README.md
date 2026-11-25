@@ -74,4 +74,4 @@ The local API used the development SQLite database. These commands are for devel
 
 ## Repository note
 
-This repository was empty when the progress-record update began on 25 November 2026. This initial update adds project documentation; it does not yet import the full application source code. The source archive and the currently deployed Vercel build are separate artifacts. Source synchronization and linking this repository to Vercel for push-based deployments remain follow-up tasks.
+A source snapshot was imported on 25 November 2026. The React/Vite frontend, including the Supabase REST adapter and hosted service selector, was taken from the current Vercel deployment source. The `server/` Node.js + SQLite implementation and project documentation were restored from `/StudyPrior-Latest.zip`. This preserves the earlier local backend while aligning the frontend source with the hosted deployment. No `.env` files, secrets, tokens, or local database files were added. The existing Vercel project is not yet linked to this GitHub repository, so pushes do not trigger deployments.
