@@ -31,8 +31,19 @@
 - Exhaustive workflow regression for ratings, publishing, messaging, Ask Everyone, receipts, planner, moderation, and admin operations.
 - Complete migration of all former Node/SQLite routes into dedicated Supabase Edge Functions. The current hosted frontend uses Supabase REST/RPC access for multiple operations, while the `studyprior-api` Edge Function route coverage remains partial.
 - Sign-up, password recovery, and email redirect flows have not all been re-verified.
-- Automatic GitHub-to-Vercel deployment is not enabled yet.
+- Full end-to-end production parity for every workflow remains unverified.
 
 ## Operational note
 
 The hosted website does not depend on the user's laptop or local development servers. Local commands are only for development and testing. A Vercel/Supabase outage or project configuration issue can still temporarily affect availability.
+
+## Supabase security hardening — 25 November 2026
+
+- Audited 25 public tables and 54 public RLS policies.
+- Fixed an excessive profile UPDATE grant: authenticated users can now update only ordinary profile settings. Protected identity, role, account-type, semester, enrollment identifier, and creation fields are not directly updateable.
+- Verified PostgreSQL column privileges after the migration; controlled account-type selection remains via its dedicated RPC.
+- SQL migration is versioned in GitHub at `supabase/migrations/20261125182238_studyprior_restrict_profile_update_grants.sql`.
+- Open security follow-up: enable Supabase Auth leaked-password protection in project Auth settings.
+- One legacy senior profile remains unlinked and has one legacy credential record; its owner must complete a successful login or verified recovery before the record is retired.
+- One informational advisor finding for the service-only legacy credential table is expected: RLS is on and no client policy exists.
+- The `studyprior-api` Edge Function currently has partial route coverage (health, auth/me, catalog); the frontend's direct Supabase adapter provides other calls. This is not yet a claim of full legacy API parity.
