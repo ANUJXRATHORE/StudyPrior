@@ -23,7 +23,7 @@
 - The hosted Supabase adapter and current service selector are included.
 - No local database, `.env`, credentials, tokens, or service-role keys were imported.
 - The Vercel project's Root Directory is configured to the repository root to match this GitHub file layout. The existing live deployment was rechecked after that settings change and still returns HTTP 200.
-- Vercel is not yet linked to this GitHub repository. GitHub commits do not automatically deploy until that connection is configured and verified.
+- The existing Vercel project is now linked to `ANUJXRATHORE/StudyPrior` on GitHub. The `main` branch is the intended production source. The first post-connection push is being used to verify automatic deployment; completion will be confirmed from the resulting Vercel deployment status.
 
 ## Not yet claimed as complete
 

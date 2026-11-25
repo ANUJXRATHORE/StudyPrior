@@ -75,7 +75,7 @@ M4 limitations explicitly recorded:
 ### P0 — Establish a reliable source of truth
 1. **Completed:** import the common React/Vite frontend, local Node.js/SQLite backend, tests, and docs from the archive, plus the deployment-specific frontend files directly from Vercel.
 2. **Completed for the frontend snapshot:** source files were retrieved directly from the current deployment. The local backend remains a separate, non-deployed development implementation.
-3. Connect the existing Vercel project to this GitHub repository so approved pushes can trigger deployments; verify the actual project-link flow before changing production.
+3. **Completed:** the existing Vercel project is linked to `ANUJXRATHORE/StudyPrior`. The first post-connection push is being used to verify automatic deployment from `main`.
 4. Keep secrets, service-role keys, passwords, tokens, and local database files out of Git.
 
 ### P1 — Hosted workflow regression
