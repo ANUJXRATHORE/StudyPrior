@@ -102,3 +102,15 @@ M4 limitations explicitly recorded:
 - Keep community and senior-only rating views distinct.
 - Preserve private messaging and clearly disclose shared discussion visibility.
 - Confirm major architectural or destructive changes before applying them.
+
+
+## Supabase hardening — 25 November 2026
+
+- Audited the hosted Supabase project: 25 public tables, 54 public RLS policies, and the current migration/Edge Function inventory.
+- Audited profile row policies and direct table privileges. Found that authenticated users had table-level UPDATE on `profiles`, which made protected identity and authorization fields directly mutable despite the row-ownership policy.
+- **Fixed and verified:** revoked table-level UPDATE from `authenticated`; restored column-level UPDATE only for `name`, `department`, `branch`, `college`, `enrollment_year`, `graduation_year`, `bio`, `available`, `public_profile`, and `theme`.
+- Verified via PostgreSQL privilege checks that `role`, `auth_user_id`, `account_type`, `account_type_selected`, `semester`, enrollment number, profile identifiers, and creation timestamp are no longer directly updateable by authenticated clients. The controlled account-type RPC remains the intended route for one-time account category selection.
+- Added the corresponding SQL migration to `supabase/migrations/20261125182238_studyprior_restrict_profile_update_grants.sql`.
+- Remaining security advisories: leaked-password protection is disabled (enable in Supabase Auth settings); the no-policy INFO finding on the service-only legacy password table is intentional because RLS is enabled and no client policy is granted.
+- Legacy account migration is not fully complete: one senior profile remains unlinked to Auth and still has its legacy credential record. Do not delete or rewrite that record without a successful owner login or an explicit verified recovery process.
+- The hosted `studyprior-api` Edge Function still exposes only health, auth/me, and catalog routes. The frontend's Supabase REST/RPC adapter implements additional operations, but workflow-by-workflow end-to-end parity remains to be validated.
